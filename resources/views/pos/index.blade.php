@@ -1,371 +1,31 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kasir POS - {{ auth()->user()->name }} - SiTOKO</title>
-    <link rel="stylesheet" href="{{ asset('css/sitoko.css') }}">
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            font-family: system-ui, -apple-system, sans-serif;
-            background: #f4f5f7;
-            color: #1e293b;
-        }
-        .topbar {
-            background: #ffffff;
-            border-bottom: 1px solid #e2e8f0;
-            padding: 12px 24px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            position: sticky;
-            top: 0;
-            z-index: 20;
-        }
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 800;
-            font-size: 18px;
-            color: #0f172a;
-        }
-        .brand-badge {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            background: #2563eb;
-            color: #ffffff;
-            display: grid;
-            place-items: center;
-            font-size: 16px;
-        }
-        .user-meta {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 13px;
-        }
-        .btn {
-            border: none;
-            border-radius: 8px;
-            padding: 8px 14px;
-            font-weight: 600;
-            font-size: 13px;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-        .btn-primary {
-            background: #2563eb;
-            color: #ffffff;
-        }
-        .btn-primary:hover:not(:disabled) {
-            background: #1d4ed8;
-        }
-        .btn-primary:disabled {
-            background: #cbd5e1;
-            cursor: not-allowed;
-        }
-        .btn-dark {
-            background: #1e293b;
-            color: #ffffff;
-        }
-        .btn-dark:hover {
-            background: #0f172a;
-        }
-        .btn-soft {
-            background: #f1f5f9;
-            color: #334155;
-        }
-        .btn-soft:hover {
-            background: #e2e8f0;
-        }
-        .btn-danger {
-            background: #fee2e2;
-            color: #b91c1c;
-        }
-        .btn-danger:hover {
-            background: #fecaca;
-        }
-        .container {
-            max-width: 1360px;
-            margin: 20px auto;
-            padding: 0 20px 36px;
-        }
-        .alert-ok {
-            background: #ecfdf5;
-            border: 1px solid #a7f3d0;
-            color: #065f46;
-            padding: 12px 16px;
-            border-radius: 10px;
-            margin-bottom: 16px;
-            font-size: 14px;
-            font-weight: 500;
-        }
-        .alert-err {
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            color: #b91c1c;
-            padding: 12px 16px;
-            border-radius: 10px;
-            margin-bottom: 16px;
-            font-size: 14px;
-        }
-        .pos-layout {
-            display: grid;
-            grid-template-columns: 1fr 390px;
-            gap: 20px;
-            align-items: start;
-        }
-        @media (max-width: 1024px) {
-            .pos-layout {
-                grid-template-columns: 1fr;
-            }
-        }
-        .panel {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            padding: 18px;
-        }
-        .toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px;
-        }
-        .search-input {
-            width: 260px;
-            max-width: 100%;
-            padding: 9px 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 9px;
-            font-size: 14px;
-        }
-        .cat-tabs {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 16px;
-        }
-        .cat-tab {
-            padding: 7px 14px;
-            border-radius: 999px;
-            border: 1px solid #e2e8f0;
-            background: #ffffff;
-            color: #475569;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .cat-tab.active {
-            background: #2563eb;
-            border-color: #2563eb;
-            color: #ffffff;
-        }
-        .product-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-            gap: 14px;
-        }
-        .product-card {
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 12px;
-            background: #ffffff;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 10px;
-            transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
-        }
-        .product-card:hover {
-            transform: translateY(-2px);
-            border-color: #93c5fd;
-            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
-        }
-        .product-thumb {
-            height: 82px;
-            border-radius: 9px;
-            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            font-size: 22px;
-            color: #1d4ed8;
-            letter-spacing: 1px;
-        }
-        .cat-pill {
-            display: inline-block;
-            font-size: 11px;
-            font-weight: 600;
-            color: #64748b;
-            background: #f1f5f9;
-            padding: 2px 8px;
-            border-radius: 999px;
-            margin-bottom: 4px;
-        }
-        .product-name {
-            font-weight: 700;
-            font-size: 14px;
-            color: #0f172a;
-            margin: 2px 0;
-        }
-        .product-price {
-            font-weight: 800;
-            font-size: 15px;
-            color: #2563eb;
-        }
-        .product-stock {
-            font-size: 12px;
-            color: #64748b;
-        }
-        .cart-panel {
-            position: sticky;
-            top: 74px;
-        }
-        .cart-title {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #f1f5f9;
-        }
-        .cart-items {
-            max-height: 290px;
-            overflow-y: auto;
-            margin-bottom: 14px;
-        }
-        .cart-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 0;
-            border-bottom: 1px dashed #e2e8f0;
-        }
-        .qty-box {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .qty-val {
-            min-width: 24px;
-            text-align: center;
-            font-weight: 700;
-            font-size: 13px;
-        }
-        .field {
-            margin-bottom: 12px;
-        }
-        .field label {
-            display: block;
-            font-size: 12px;
-            font-weight: 700;
-            color: #475569;
-            margin-bottom: 5px;
-        }
-        .field input, .field select {
-            width: 100%;
-            padding: 9px 11px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            font-size: 14px;
-            background: #ffffff;
-        }
-        .quick-cash {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-            margin-top: 6px;
-        }
-        .summary-box {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            padding: 12px;
-            margin: 14px 0;
-        }
-        .summary-line {
-            display: flex;
-            justify-content: space-between;
-            font-size: 13px;
-            margin-bottom: 6px;
-            color: #475569;
-        }
-        .summary-line.total {
-            font-size: 17px;
-            font-weight: 800;
-            color: #0f172a;
-            border-top: 1px solid #e2e8f0;
-            padding-top: 8px;
-            margin-top: 8px;
-            margin-bottom: 6px;
-        }
-        .summary-line.change {
-            font-size: 14px;
-            font-weight: 700;
-            color: #15803d;
-            margin-bottom: 0;
-        }
-        .history-section {
-            margin-top: 24px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-        }
-        th, td {
-            padding: 10px 8px;
-            border-bottom: 1px solid #e2e8f0;
-            text-align: left;
-            vertical-align: top;
-        }
-        th {
-            color: #64748b;
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-        }
-        .empty-state {
-            text-align: center;
-            padding: 28px 12px;
-            color: #94a3b8;
-            font-size: 13px;
-        }
-    </style>
-</head>
-<body>
-    <header class="topbar">
-        <div class="brand">
-            <div class="brand-badge">S</div>
+@extends('layouts.app')
+
+@section('title', 'Kasir POS - ' . auth()->user()->name)
+@section('body-class', 'bg-page leading-[1.45] text-[#1e293b]')
+
+@section('body')
+    <header class="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-4 border-b border-line bg-white px-6 py-3 print:hidden">
+        <div class="flex items-center gap-2.5 text-[18px] font-extrabold text-ink">
+            <div class="grid h-[34px] w-[34px] place-items-center rounded-[10px] bg-brand text-[16px] font-extrabold text-white">S</div>
             <span>{{ config('app.name', 'SiTOKO') }}</span>
         </div>
-        <div class="user-meta">
+        <div class="flex items-center gap-3 text-[13px] text-muted">
             <span>Pegawai: <strong>{{ auth()->user()->name }}</strong></span>
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
-                <button type="submit" class="btn btn-dark">Logout</button>
+                <button type="submit" class="btn btn-dark px-3.5 py-2">Logout</button>
             </form>
         </div>
     </header>
 
-    <main class="container">
+    <main class="mx-auto my-5 max-w-[1360px] px-5 pb-9">
         @if (session('success'))
-            <div class="alert-ok">{{ session('success') }}</div>
+            <div class="alert-ok mb-4 text-[14px] font-medium">{{ session('success') }}</div>
         @endif
 
         @if ($errors->any())
-            <div class="alert-err">
-                <ul style="margin:0; padding-left:18px;">
+            <div class="alert-err mb-4 text-[14px]">
+                <ul class="m-0 list-disc pl-[18px]">
                     @foreach ($errors->all() as $err)
                         <li>{{ $err }}</li>
                     @endforeach
@@ -373,31 +33,24 @@
             </div>
         @endif
 
-        <div class="pos-layout">
+        <div class="grid grid-cols-1 items-start gap-5 min-[1025px]:grid-cols-[1fr_390px]">
+            {{-- Katalog produk --}}
             <section class="panel">
-                <div class="toolbar">
-                    <h2 style="margin:0; font-size:17px;">Katalog Produk</h2>
-                    <input
-                        type="text"
-                        id="search-input"
-                        class="search-input"
-                        placeholder="Cari nama produk..."
-                        oninput="filterProducts()"
-                    >
+                <div class="mb-3.5 flex flex-wrap items-center justify-between gap-2.5">
+                    <h2 class="text-[17px] font-bold">Katalog Produk</h2>
+                    <input type="text" id="search-input" class="form-control" placeholder="Cari nama produk...">
                 </div>
 
-                <div class="cat-tabs">
-                    <button type="button" class="cat-tab active" data-cat="all" onclick="setCategory('all', this)">
-                        Semua Menu
-                    </button>
+                <div class="mb-4 flex flex-wrap gap-2">
+                    <button type="button" class="cat-tab active" data-cat="all">Semua Menu</button>
                     @foreach ($categories as $category)
-                        <button type="button" class="cat-tab" data-cat="{{ $category->id }}" onclick="setCategory('{{ $category->id }}', this)">
+                        <button type="button" class="cat-tab" data-cat="{{ $category->id }}">
                             {{ $category->name }}
                         </button>
                     @endforeach
                 </div>
 
-                <div class="product-grid" id="product-grid">
+                <div class="grid grid-cols-[repeat(auto-fill,minmax(195px,1fr))] gap-3.5" id="product-grid">
                     @forelse ($products as $product)
                         @php
                             $initials = collect(explode(' ', trim($product->name)))
@@ -411,20 +64,22 @@
                             data-category="{{ $product->category_id }}"
                         >
                             <div>
-                                <div class="product-thumb">{{ $initials ?: 'PR' }}</div>
-                                <div style="margin-top:8px;">
-                                    <span class="cat-pill">{{ $product->category->name ?? 'Umum' }}</span>
-                                    <div class="product-name">{{ $product->name }}</div>
-                                    <div class="product-stock">Stok: <strong>{{ $product->stock }}</strong></div>
+                                <div class="flex h-[82px] items-center justify-center rounded-[9px] bg-[linear-gradient(135deg,#eff6ff_0%,#dbeafe_100%)] text-[22px] font-extrabold tracking-[1px] text-brand-dark">{{ $initials ?: 'PR' }}</div>
+                                <div class="mt-2">
+                                    <span class="mb-1 inline-block rounded-full bg-[#f1f5f9] px-2 py-0.5 text-[11px] font-semibold text-muted">{{ $product->category->name ?? 'Umum' }}</span>
+                                    <div class="my-0.5 text-[14px] font-bold text-ink">{{ $product->name }}</div>
+                                    <div class="text-[12px] text-muted">Stok: <strong>{{ $product->stock }}</strong></div>
                                 </div>
                             </div>
-                            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                                <span class="product-price">Rp {{ number_format($product->price, 0, ',', '.') }}</span>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[15px] font-extrabold text-brand">Rp {{ number_format($product->price, 0, ',', '.') }}</span>
                                 <button
                                     type="button"
-                                    class="btn btn-primary"
-                                    style="padding:6px 11px;"
-                                    onclick="addToCart({{ $product->id }}, @js($product->name), {{ (int) $product->price }}, {{ (int) $product->stock }})"
+                                    class="btn btn-primary js-add px-[11px] py-1.5"
+                                    data-id="{{ $product->id }}"
+                                    data-name="{{ $product->name }}"
+                                    data-price="{{ (int) $product->price }}"
+                                    data-stock="{{ (int) $product->stock }}"
                                     @disabled($product->stock <= 0)
                                 >
                                     {{ $product->stock > 0 ? '+ Tambah' : 'Habis' }}
@@ -432,17 +87,18 @@
                             </div>
                         </div>
                     @empty
-                        <div class="empty-state" style="grid-column: 1 / -1;">
+                        <div class="empty-state col-span-full">
                             Belum ada produk tersedia. Admin dapat menambahkannya di menu Produk.
                         </div>
                     @endforelse
                 </div>
             </section>
 
-            <aside class="panel cart-panel">
-                <div class="cart-title">
-                    <h2 style="margin:0; font-size:17px;">Pesanan Aktif</h2>
-                    <button type="button" class="btn btn-soft" style="padding:5px 10px; font-size:12px;" onclick="clearCart()">
+            {{-- Keranjang / pesanan aktif --}}
+            <aside class="panel sticky top-[74px]">
+                <div class="mb-3.5 flex items-center justify-between border-b border-[#f1f5f9] pb-2.5">
+                    <h2 class="text-[17px] font-bold">Pesanan Aktif</h2>
+                    <button type="button" id="btn-clear" class="btn btn-soft px-2.5 py-[5px] text-[12px]">
                         Reset
                     </button>
                 </div>
@@ -450,20 +106,20 @@
                 <form method="POST" action="{{ route('pos.store') }}" id="pos-form">
                     @csrf
 
-                    <div class="cart-items" id="cart-items">
+                    <div class="mb-3.5 max-h-[290px] overflow-y-auto" id="cart-items">
                         <div class="empty-state">Belum ada item dipilih. Klik produk di sebelah kiri.</div>
                     </div>
 
                     <div id="hidden-inputs"></div>
 
-                    <div class="field">
-                        <label for="customer_name">Nama Pelanggan (Opsional)</label>
-                        <input type="text" id="customer_name" name="customer_name" value="{{ old('customer_name') }}" placeholder="Pelanggan Umum">
+                    <div class="mb-3">
+                        <label for="customer_name" class="form-label mb-[5px] text-[#475569]">Nama Pelanggan (Opsional)</label>
+                        <input type="text" id="customer_name" name="customer_name" value="{{ old('customer_name') }}" placeholder="Pelanggan Umum" class="form-control px-[11px]">
                     </div>
 
-                    <div class="field">
-                        <label for="payment_method_id">Metode Pembayaran</label>
-                        <select id="payment_method_id" name="payment_method_id" required>
+                    <div class="mb-3">
+                        <label for="payment_method_id" class="form-label mb-[5px] text-[#475569]">Metode Pembayaran</label>
+                        <select id="payment_method_id" name="payment_method_id" class="form-control px-[11px]" required>
                             @forelse ($paymentMethods as $method)
                                 <option value="{{ $method->id }}" @selected(old('payment_method_id') == $method->id)>
                                     {{ $method->name }} ({{ $method->code }})
@@ -474,28 +130,28 @@
                         </select>
                     </div>
 
-                    <div class="field">
-                        <label for="paid-amount">Uang Diterima (Rp)</label>
-                        <input type="number" id="paid-amount" name="paid_amount" min="0" step="1" value="{{ old('paid_amount', 0) }}" oninput="renderSummary()" required>
-                        <div class="quick-cash">
-                            <button type="button" class="btn btn-soft" style="padding:4px 9px; font-size:11px;" onclick="setExactCash()">Uang Pas</button>
-                            <button type="button" class="btn btn-soft" style="padding:4px 9px; font-size:11px;" onclick="addCash(10000)">+10rb</button>
-                            <button type="button" class="btn btn-soft" style="padding:4px 9px; font-size:11px;" onclick="addCash(20000)">+20rb</button>
-                            <button type="button" class="btn btn-soft" style="padding:4px 9px; font-size:11px;" onclick="addCash(50000)">+50rb</button>
-                            <button type="button" class="btn btn-soft" style="padding:4px 9px; font-size:11px;" onclick="addCash(100000)">+100rb</button>
+                    <div class="mb-3">
+                        <label for="paid-amount" class="form-label mb-[5px] text-[#475569]">Uang Diterima (Rp)</label>
+                        <input type="number" id="paid-amount" name="paid_amount" min="0" step="1" value="{{ old('paid_amount', 0) }}" class="form-control px-[11px]" required>
+                        <div class="mt-1.5 flex flex-wrap gap-1.5" id="quick-cash">
+                            <button type="button" class="btn btn-soft px-[9px] py-1 text-[11px]" data-amount="exact">Uang Pas</button>
+                            <button type="button" class="btn btn-soft px-[9px] py-1 text-[11px]" data-amount="10000">+10rb</button>
+                            <button type="button" class="btn btn-soft px-[9px] py-1 text-[11px]" data-amount="20000">+20rb</button>
+                            <button type="button" class="btn btn-soft px-[9px] py-1 text-[11px]" data-amount="50000">+50rb</button>
+                            <button type="button" class="btn btn-soft px-[9px] py-1 text-[11px]" data-amount="100000">+100rb</button>
                         </div>
                     </div>
 
-                    <div class="summary-box">
-                        <div class="summary-line">
+                    <div class="my-3.5 rounded-[10px] border border-line bg-[#f8fafc] p-3">
+                        <div class="mb-1.5 flex justify-between text-[13px] text-[#475569]">
                             <span>Jumlah Item</span>
                             <span id="qty-count">0 pcs</span>
                         </div>
-                        <div class="summary-line total">
+                        <div class="mt-2 mb-1.5 flex justify-between border-t border-line pt-2 text-[17px] font-extrabold text-ink">
                             <span>Total</span>
                             <span id="total-display">Rp 0</span>
                         </div>
-                        <div class="summary-line change">
+                        <div class="flex justify-between text-[14px] font-bold text-[#15803d]">
                             <span>Kembalian</span>
                             <span id="change-display">Rp 0</span>
                         </div>
@@ -504,8 +160,7 @@
                     <button
                         type="submit"
                         id="submit-btn"
-                        class="btn btn-primary"
-                        style="width:100%; padding:12px; font-size:15px;"
+                        class="btn btn-primary w-full p-3 text-[15px]"
                         @disabled($paymentMethods->isEmpty())
                         disabled
                     >
@@ -515,9 +170,10 @@
             </aside>
         </div>
 
-        <section class="panel history-section">
-            <h3 style="margin:0 0 12px; font-size:16px;">Transaksi Terakhir</h3>
-            <table>
+        {{-- Riwayat transaksi --}}
+        <section class="panel mt-6">
+            <h3 class="mb-3 text-[16px] font-bold">Transaksi Terakhir</h3>
+            <table class="tbl tbl-compact">
                 <thead>
                     <tr>
                         <th>Invoice</th>
@@ -534,7 +190,7 @@
                         <tr>
                             <td>
                                 <strong>{{ $trx->invoice_number }}</strong><br>
-                                <span style="color:#64748b; font-size:12px;">{{ $trx->created_at->format('d/m/Y H:i') }}</span>
+                                <span class="muted">{{ $trx->created_at->format('d/m/Y H:i') }}</span>
                             </td>
                             <td>{{ $trx->customer_name ?? 'Umum' }}</td>
                             <td>{{ $trx->paymentMethod->name ?? '-' }}</td>
@@ -556,155 +212,8 @@
             </table>
         </section>
     </main>
+@endsection
 
-    <script>
-        const cart = new Map();
-        let activeCategory = 'all';
-
-        function formatRp(num) {
-            return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
-        }
-
-        function setCategory(catId, el) {
-            activeCategory = String(catId);
-            document.querySelectorAll('.cat-tab').forEach(btn => btn.classList.remove('active'));
-            el.classList.add('active');
-            filterProducts();
-        }
-
-        function filterProducts() {
-            const keyword = (document.getElementById('search-input').value || '').trim().toLowerCase();
-            document.querySelectorAll('.product-card').forEach(card => {
-                const name = card.dataset.name || '';
-                const cat = card.dataset.category || '';
-                const matchName = name.includes(keyword);
-                const matchCat = activeCategory === 'all' || cat === activeCategory;
-                card.style.display = (matchName && matchCat) ? 'flex' : 'none';
-            });
-        }
-
-        function addToCart(id, name, price, maxStock) {
-            const existing = cart.get(id);
-            const nextQty = existing ? existing.qty + 1 : 1;
-
-            if (nextQty > maxStock) {
-                alert('Stok ' + name + ' hanya tersedia ' + maxStock + '.');
-                return;
-            }
-
-            cart.set(id, { id, name, price, maxStock, qty: nextQty });
-            renderCart();
-        }
-
-        function changeQty(id, delta) {
-            const item = cart.get(id);
-            if (!item) return;
-
-            const nextQty = item.qty + delta;
-            if (nextQty <= 0) {
-                cart.delete(id);
-            } else if (nextQty > item.maxStock) {
-                alert('Maksimal stok ' + item.name + ' adalah ' + item.maxStock + '.');
-                return;
-            } else {
-                item.qty = nextQty;
-                cart.set(id, item);
-            }
-            renderCart();
-        }
-
-        function removeItem(id) {
-            cart.delete(id);
-            renderCart();
-        }
-
-        function clearCart() {
-            cart.clear();
-            document.getElementById('paid-amount').value = 0;
-            renderCart();
-        }
-
-        function getTotal() {
-            let total = 0;
-            cart.forEach(item => {
-                total += item.price * item.qty;
-            });
-            return total;
-        }
-
-        function setExactCash() {
-            document.getElementById('paid-amount').value = getTotal();
-            renderSummary();
-        }
-
-        function addCash(amount) {
-            const input = document.getElementById('paid-amount');
-            const current = parseInt(input.value, 10) || 0;
-            input.value = current + amount;
-            renderSummary();
-        }
-
-        function renderCart() {
-            const container = document.getElementById('cart-items');
-            const hiddenInputs = document.getElementById('hidden-inputs');
-            container.innerHTML = '';
-            hiddenInputs.innerHTML = '';
-
-            if (cart.size === 0) {
-                container.innerHTML = '<div class="empty-state">Belum ada item dipilih. Klik produk di sebelah kiri.</div>';
-                renderSummary();
-                return;
-            }
-
-            let idx = 0;
-            cart.forEach(item => {
-                const subtotal = item.price * item.qty;
-
-                const row = document.createElement('div');
-                row.className = 'cart-item';
-                row.innerHTML = `
-                    <div style="flex:1; min-width:0;">
-                        <div style="font-weight:700; font-size:13px; color:#0f172a;">${item.name}</div>
-                        <div style="font-size:12px; color:#64748b;">${formatRp(item.price)} • <strong>${formatRp(subtotal)}</strong></div>
-                    </div>
-                    <div class="qty-box">
-                        <button type="button" class="btn btn-soft" style="padding:3px 8px;" onclick="changeQty(${item.id}, -1)">-</button>
-                        <span class="qty-val">${item.qty}</span>
-                        <button type="button" class="btn btn-soft" style="padding:3px 8px;" onclick="changeQty(${item.id}, 1)">+</button>
-                        <button type="button" class="btn btn-danger" style="padding:3px 8px;" onclick="removeItem(${item.id})">×</button>
-                    </div>
-                `;
-                container.appendChild(row);
-
-                hiddenInputs.innerHTML += `
-                    <input type="hidden" name="items[${idx}][product_id]" value="${item.id}">
-                    <input type="hidden" name="items[${idx}][qty]" value="${item.qty}">
-                `;
-                idx++;
-            });
-
-            renderSummary();
-        }
-
-        function renderSummary() {
-            let total = 0;
-            let totalQty = 0;
-            cart.forEach(item => {
-                total += item.price * item.qty;
-                totalQty += item.qty;
-            });
-
-            const paid = parseInt(document.getElementById('paid-amount').value, 10) || 0;
-            const change = Math.max(0, paid - total);
-            const hasPaymentMethod = document.getElementById('payment_method_id').value !== '';
-
-            document.getElementById('qty-count').textContent = totalQty + ' pcs';
-            document.getElementById('total-display').textContent = formatRp(total);
-            document.getElementById('change-display').textContent = formatRp(change);
-
-            const submitBtn = document.getElementById('submit-btn');
-            submitBtn.disabled = cart.size === 0 || !hasPaymentMethod || paid < total;
-        }
-    </script>
-</body>
-</html>
+@push('scripts')
+    @vite('resources/js/pos.js')
+@endpush

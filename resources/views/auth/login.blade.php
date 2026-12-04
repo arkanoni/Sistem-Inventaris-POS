@@ -1,127 +1,20 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - SiTOKO</title>
-    <link rel="stylesheet" href="{{ asset('css/sitoko.css') }}">
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-        body {
-            margin: 0;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: system-ui, -apple-system, sans-serif;
-            background: var(--bg-page);
-            color: var(--text-main);
-            padding: 16px;
-        }
-        .card {
-            width: 100%;
-            max-width: 380px;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
-            border-radius: 12px;
-            padding: 28px;
-            margin-top: 0;
-            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
-        }
-        .login-brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 14px;
-        }
-        h2 {
-            margin: 0 0 6px;
-            font-size: 20px;
-            font-weight: 700;
-        }
-        .subtitle {
-            margin: 0 0 20px;
-            font-size: 13px;
-            color: var(--text-muted);
-        }
-        .field {
-            margin-bottom: 14px;
-        }
-        label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 6px;
-            color: #334155;
-        }
-        input[type="email"],
-        input[type="password"] {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            font-size: 14px;
-            outline: none;
-            transition: border-color 0.15s, box-shadow 0.15s;
-        }
-        input[type="email"]:focus,
-        input[type="password"]:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-        }
-        .remember {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 13px;
-            color: #475569;
-            margin-bottom: 18px;
-        }
-        .remember label {
-            margin: 0;
-            font-weight: 400;
-            cursor: pointer;
-        }
-        button {
-            width: 100%;
-            padding: 10px 14px;
-            border: none;
-            border-radius: 8px;
-            background: var(--primary);
-            color: #ffffff;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.15s;
-        }
-        button:hover {
-            background: var(--primary-hover);
-        }
-        .error {
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            color: #b91c1c;
-            font-size: 13px;
-            padding: 10px 12px;
-            border-radius: 8px;
-            margin-bottom: 16px;
-        }
-    </style>
-</head>
-<body>
-    <div class="card">
-        <div class="login-brand">
-            <div class="brand-badge">S</div>
-            <span style="font-weight: 800; font-size: 16px;">SiTOKO</span>
+@extends('layouts.app')
+
+@section('title', 'Login')
+@section('body-class', 'flex min-h-screen items-center justify-center bg-page p-4 leading-[1.45] text-ink')
+
+@section('body')
+    <div class="w-full max-w-[380px] rounded-xl border border-line bg-white p-7 shadow-[0_10px_25px_rgba(15,23,42,0.06)]">
+        <div class="mb-3.5 flex items-center gap-2.5">
+            <div class="inline-flex h-8 w-8 items-center justify-center rounded-[9px] bg-brand text-[15px] font-extrabold text-white">S</div>
+            <span class="text-[16px] font-extrabold">SiTOKO</span>
         </div>
 
-        <h2>Masuk ke Sistem</h2>
-        <p class="subtitle">Inventaris & Kasir Toko</p>
+        <h2 class="mb-1.5 text-[20px] font-bold">Masuk ke Sistem</h2>
+        <p class="mb-5 text-[13px] text-muted">Inventaris & Kasir Toko</p>
 
         @if ($errors->any())
-            <div class="error">
+            <div class="mb-4 rounded-lg border border-[#fecaca] bg-[#fef2f2] px-3 py-2.5 text-[13px] text-[#b91c1c]">
                 {{ $errors->first() }}
             </div>
         @endif
@@ -130,22 +23,21 @@
             @csrf
 
             <div class="field">
-                <label for="email">Email</label>
-                <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus>
+                <label for="email" class="form-label text-[13px] font-semibold">Email</label>
+                <input type="email" id="email" name="email" value="{{ old('email') }}" class="form-control py-2.5 focus:shadow-[0_0_0_3px_rgba(37,99,235,0.15)]" required autofocus>
             </div>
 
             <div class="field">
-                <label for="password">Password</label>
-                <input type="password" id="password" name="password" required>
+                <label for="password" class="form-label text-[13px] font-semibold">Password</label>
+                <input type="password" id="password" name="password" class="form-control py-2.5 focus:shadow-[0_0_0_3px_rgba(37,99,235,0.15)]" required>
             </div>
 
-            <div class="remember">
-                <input type="checkbox" id="remember" name="remember">
-                <label for="remember">Ingat saya</label>
+            <div class="mb-[18px] flex items-center gap-2 text-[13px] text-[#475569]">
+                <input type="checkbox" id="remember" name="remember" class="w-auto accent-brand">
+                <label for="remember" class="cursor-pointer">Ingat saya</label>
             </div>
 
-            <button type="submit">Masuk</button>
+            <button type="submit" class="w-full cursor-pointer rounded-lg bg-brand px-3.5 py-2.5 text-[14px] font-semibold text-white transition-colors duration-150 hover:bg-brand-dark">Masuk</button>
         </form>
     </div>
-</body>
-</html>
+@endsection

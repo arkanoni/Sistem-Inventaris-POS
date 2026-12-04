@@ -2,8 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Category;
-use App\Models\Product;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -32,18 +30,9 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $kategori = Category::firstOrCreate(
-            ['name' => 'Umum'],
-            ['description' => 'Kategori awal produk']
-        );
-
-        Product::firstOrCreate(
-            ['name' => 'Produk Contoh'],
-            [
-                'category_id' => $kategori->id,
-                'price' => 10000,
-                'stock' => 25,
-            ]
-        );
+        $this->call([
+            CategorySeeder::class,
+            ProductSeeder::class,
+        ]);
     }
 }

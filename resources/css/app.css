@@ -1,9 +1,187 @@
-@import 'tailwindcss';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@layer base {
+    ::placeholder {
+        color: #757575;
+    }
+}
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+/*
+ * Komponen yang dipakai berulang di banyak halaman.
+ * Semuanya disusun dari utility class Tailwind lewat @apply,
+ * sedangkan tata letak per halaman memakai utility class langsung di Blade.
+ */
+@layer components {
+    /* ---------- Tombol ---------- */
+    .btn {
+        @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-[15px] py-[9px] text-[13px] font-semibold no-underline transition-all duration-150 ease-[ease] print:hidden;
+    }
+
+    .btn-primary {
+        @apply bg-brand text-white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+        @apply bg-brand-dark;
+    }
+
+    .btn-primary:disabled {
+        @apply cursor-not-allowed bg-[#cbd5e1];
+    }
+
+    .btn-dark {
+        @apply bg-dark-btn text-white hover:bg-ink;
+    }
+
+    .btn-soft {
+        @apply bg-[#f1f5f9] text-[#334155] hover:bg-line;
+    }
+
+    .btn-danger {
+        @apply bg-[#dc2626] text-white hover:bg-[#b91c1c];
+    }
+
+    .btn-danger-soft {
+        @apply bg-[#fee2e2] text-[#b91c1c] hover:bg-[#fecaca];
+    }
+
+    /* Tombol Logout, Export Excel dan Export PDF dulunya belum punya gaya khusus */
+    .btn-logout {
+        @apply bg-[#efefef] text-black;
+    }
+
+    .btn-excel,
+    .btn-pdf {
+        @apply text-[#0000ee];
+    }
+
+    /* ---------- Form ---------- */
+    .field {
+        @apply mb-3.5;
+    }
+
+    .form-label {
+        @apply mb-1.5 block text-[12px] font-bold text-[#334155];
+    }
+
+    .form-control {
+        @apply w-full rounded-lg border border-line-input bg-white px-3 py-[9px] text-[14px] text-ink transition-[border-color,box-shadow] duration-150 ease-[ease] focus:border-brand focus:shadow-[0_0_0_3px_rgba(37,99,235,0.14)] focus:outline-none;
+    }
+
+    textarea.form-control {
+        @apply min-h-[76px] resize-y;
+    }
+
+    /* ---------- Kartu & statistik ---------- */
+    .card {
+        @apply mt-4 rounded-xl border border-line bg-white p-5 print:border-[#cbd5e1];
+    }
+
+    .card-title {
+        @apply mb-3.5 text-[16px] font-bold text-ink;
+    }
+
+    .stats-grid {
+        @apply mt-4 grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-3.5;
+    }
+
+    .stat-card {
+        @apply rounded-xl border border-line bg-white px-[18px] py-4 print:border-[#cbd5e1];
+    }
+
+    .stat-label {
+        @apply mb-1.5 text-[12px] font-bold tracking-[0.03em] text-muted uppercase;
+    }
+
+    .stat-value {
+        @apply text-[22px] font-extrabold text-ink;
+    }
+
+    .muted {
+        @apply text-[12px] text-muted;
+    }
+
+    .badge-warn {
+        @apply rounded-full bg-[#fef3c7] px-[9px] py-[3px] text-[12px] font-semibold text-[#92400e];
+    }
+
+    /* ---------- Alert ---------- */
+    .alert-ok {
+        @apply mb-3.5 rounded-[10px] border border-[#a7f3d0] bg-[#ecfdf5] px-4 py-3 text-[13.5px] font-semibold text-[#065f46];
+    }
+
+    .alert-err {
+        @apply mb-3.5 rounded-[10px] border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-[13.5px] text-[#b91c1c];
+    }
+
+    /* ---------- Tabel ---------- */
+    .tbl {
+        @apply w-full border-collapse text-[13.5px];
+    }
+
+    .tbl th,
+    .tbl td {
+        @apply border-b border-line px-2.5 py-[11px] text-left align-middle;
+    }
+
+    .tbl th {
+        @apply bg-[#f8fafc] text-[11.5px] font-bold tracking-[0.04em] text-muted uppercase;
+    }
+
+    /* Varian lebih rapat untuk halaman kasir */
+    .tbl-compact {
+        @apply text-[13px];
+    }
+
+    .tbl-compact th,
+    .tbl-compact td {
+        @apply px-2 py-2.5 align-top;
+    }
+
+    .tbl-compact th {
+        @apply text-[12px] tracking-[0.03em];
+    }
+
+    /* Varian bergaris penuh untuk halaman cetak laporan */
+    .tbl-print {
+        @apply w-full border-collapse;
+    }
+
+    .tbl-print th,
+    .tbl-print td {
+        @apply border border-[#cbd5e1] px-[9px] py-2 text-left align-top;
+    }
+
+    .tbl-print th {
+        @apply bg-[#f1f5f9] text-[11px] font-bold tracking-[0.04em] text-muted uppercase;
+    }
+
+    /* ---------- Halaman kasir (POS) ---------- */
+    .panel {
+        @apply rounded-[14px] border border-line bg-white p-[18px];
+    }
+
+    .cat-tab {
+        @apply cursor-pointer rounded-full border border-line bg-white px-3.5 py-[7px] text-[13px] font-semibold text-[#475569];
+    }
+
+    .cat-tab.active {
+        @apply border-brand bg-brand text-white;
+    }
+
+    .product-card {
+        @apply flex flex-col justify-between gap-2.5 rounded-xl border border-line bg-white p-3 transition-all duration-[120ms] ease-[ease] hover:-translate-y-0.5 hover:border-[#93c5fd] hover:shadow-[0_8px_20px_rgba(15,23,42,0.05)];
+    }
+
+    .empty-state {
+        @apply px-3 py-7 text-center text-[13px] text-[#94a3b8];
+    }
+}
+
+@media print {
+    body {
+        background: #ffffff;
+    }
 }

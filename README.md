@@ -45,5 +45,5 @@ SiTOKO atau Sistem Informasi Manajemen Toko adalah website yang dibuat untuk mem
 |:------------------------------------:|------------------|
 | Modul Autentikasi dan Dashboard      | Ibnu             |
 | Modul Manajemen Kategori             | Sabian           |
-| Modul Manajemen Produk/Barang        | Nada             |
+| Modul Manajemen Produk / Barang      | Nada             |
 | Modul Laporan dan Integrasi Sistem   | Dading           |
